@@ -2,9 +2,9 @@
 
 This wiki is the main documentation space for the **Spartan Academic Planner (SAP)**, our CMPE 131 Software Engineering I team project.
 
-The Spartan Academic Planner is a student-focused academic planning and productivity web application designed to help students organize courses, automatically turn syllabus information into actionable assignments and events, manage their personal academic workload, synchronize calendars, and connect with classmates.
+The Spartan Academic Planner is a student-focused web application designed to help students organize course information, turn syllabus information into assignments and deadlines, manage personal academic planning, view coursework through a calendar, export academic events, and share useful course resources with classmates.
 
-This wiki will be used throughout the semester to document the project's requirements, architecture, features, development decisions, team workflow, testing, and progress.
+This wiki will be used throughout the semester to document the project's requirements, architecture, features, team decisions, development workflow, testing, and progress.
 
 ---
 
@@ -14,9 +14,7 @@ The **Spartan Academic Planner** is being developed for:
 
 **SJSU CMPE 131 — Software Engineering I**
 
-The main goal of the project is to reduce the amount of repetitive work students perform when organizing their classes.
-
-Students currently manage information across:
+Students often manage academic information across several different places, including:
 
 * Course syllabi
 * LMS platforms
@@ -24,9 +22,9 @@ Students currently manage information across:
 * Emails
 * Personal notes
 * Assignment trackers
-* Study schedules
+* Shared class resources
 
-SAP brings this information into one academic planning system.
+The goal of SAP is to bring the most important academic planning information into one application and reduce repetitive manual work.
 
 A major design principle of the project is:
 
@@ -36,43 +34,30 @@ A major design principle of the project is:
 
 # Core Project Concept
 
-The Spartan Academic Planner is built around two major layers:
+The project is centered around two types of information:
 
 ```text
 SHARED COURSE DATA
-Course
+Course information
 Syllabus
 Syllabus-generated assignments
-Syllabus-generated exams and quizzes
-Shared course events
-Grading information
+Exams and quizzes
+Course deadlines
+Shared course resources
 
             ↓ used by
 
 PRIVATE STUDENT DATA
 Completion status
-Scores / grades
 Personal notes
 Manual assignments
-Study sessions
 Personal events
-Calendar connections
-Workload estimates
+Study planning
 ```
 
-Students taking the **same exact course offering** should not need to independently recreate the same course information.
+Students taking the same exact course should not need to independently recreate the same course information.
 
-Instead, students can join a shared course based on information such as:
-
-```text
-Course Code
-+ Section
-+ Semester
-+ Year
-+ Institution
-```
-
-For example:
+For example, students enrolled in:
 
 ```text
 CMPE 131
@@ -81,254 +66,383 @@ Fall 2026
 San José State University
 ```
 
-Students enrolled in that same course can share the syllabus and verified course assignments while maintaining completely separate personal planning information.
+can use the same shared course record, assignments, syllabus information, and shared course resources.
+
+Each student can then track their own progress separately.
 
 ---
 
-# Major Planned Features
+# Core Requirements
 
-## Syllabus Parsing
+The following features make up the main planned scope of the project.
 
-One of the main features of SAP is automatic syllabus processing.
+## User Accounts
 
-A student will be able to upload a course syllabus and the system will attempt to extract information such as:
+Students should be able to:
 
-* Assignments
-* Homework
-* Projects
-* Project milestones
-* Quizzes
-* Exams
-* Midterms
-* Final exam information
-* Due dates
-* Due times
-* Important course events
-* Grading categories
-* Grade weights
-* Points possible
-
-The parser results should be reviewed before they become trusted shared course data.
-
-The system should support:
-
-* Parser confidence indicators
-* Previewing extracted information
-* Correcting incorrect titles or dates
-* Removing false detections
-* Adding missing items
-* Marking extracted information as verified
-
-Once verified, the course information can be reused by other students who later join the same course.
+* Register an account
+* Log in
+* Log out
+* View and manage a basic profile
+* Access personal planner information only after authentication
 
 ---
 
-## Shared Courses
+## Course Management
 
-A shared `Course` represents one exact course offering.
+Students should be able to:
 
-Course information may include:
+* Create a course
+* Search for an existing course
+* Join an existing course
+* View courses they are enrolled in
+* View course details
 
-* Class name
-* Course code / short name
-* Course section
+A course should include information such as:
+
+* Course name
+* Course code
+* Section
 * Semester
 * Year
 * Instructor
 * Institution
-* Syllabus
 
-Students join courses through a course enrollment system.
-
-If the course already exists, students should be able to join it instead of creating another duplicate course.
+The system should try to avoid creating duplicate course records for the same exact course.
 
 ---
 
-## Shared vs. Personal Assignments
+## Shared Course Assignments
 
-SAP separates course-wide assignments from student-specific planning information.
+A course can contain assignments that apply to every student enrolled in that course.
 
-### Shared Course Items
+Examples include:
 
-These can include:
-
-* Syllabus-generated assignments
+* Homework
+* Projects
 * Quizzes
 * Exams
-* Projects
-* Course deadlines
-* Shared grading categories
-* Shared course events
+* Midterms
+* Final exams
+* Important deadlines
 
-These records may be reused by every student enrolled in the course.
+These records should be stored once as shared course information.
 
-### Personal Student Items
+---
 
-Each student keeps their own information such as:
+## Personal Assignment Tracking
 
-* Assignment completion status
-* Scores and grades
+Students should be able to track their own status for shared assignments.
+
+Personal information may include:
+
+* Completed or incomplete status
 * Personal notes
 * Estimated effort
-* Personal due-date overrides
-* Manually created assignments
-* Study sessions
 * Personal reminders
-* Personal events
 
-This ensures that students benefit from shared academic information without exposing their private planner data.
-
----
-
-## Source Tracking
-
-Assignments and events should clearly indicate where they originated.
-
-Planned source labels include:
-
-* `SYLLABUS` — automatically extracted from the course syllabus
-* `MANUAL` — manually created by the student
-* `CALENDAR_SYNC` — imported from an external calendar
-* `SYSTEM` — generated by another SAP feature
-
-This makes it easier for students to distinguish official/shared course information from their own personal planner items.
-
----
-
-# Calendar Integration
-
-SAP is planned to support external calendar integration, beginning with **Google Calendar**.
-
-The goal is to support **two-way synchronization** rather than only exporting events.
-
-## SAP → Google Calendar
-
-Examples:
-
-```text
-Student creates study session in SAP
-        ↓
-Event appears in Google Calendar
-```
-
-or:
-
-```text
-Syllabus assignment added to SAP
-        ↓
-Deadline appears on student's selected Google Calendar
-```
-
-## Google Calendar → SAP
-
-Events created or updated in a linked Google Calendar can also appear inside the student's SAP planner.
-
-The system should track external event IDs to prevent duplicate events.
-
-Calendar synchronization should eventually support:
-
-* Event creation
-* Event updates
-* Event deletion
-* Duplicate prevention
-* Sync status tracking
-* Conflict detection
-
-Standard `.ics` calendar export or subscription may also be supported.
-
----
-
-# Academic Planning
-
-The planner will combine shared course deadlines with the student's personal schedule.
-
-Planned academic planning tools include:
-
-* Upcoming assignment views
-* Calendar views
-* Weekly planning
-* Assignment completion tracking
-* Estimated study hours
-* Weekly workload summaries
-* Upcoming deadline timelines
-* Crunch-week warnings
-* Study-session planning
-* Grade projections
-* Hypothetical grade scenarios
+This information should remain private to each student.
 
 For example:
 
 ```text
-Weekly Estimated Workload =
-sum of estimated hours for assignments due that week
+Shared Course Assignment
+        ↓
+Homework 3
+        ↓
+Student A → Completed
+Student B → Not Completed
+Student C → Completed
 ```
 
-Workload estimates remain personal because different students may require different amounts of time for the same assignment.
+All students share the same assignment, but each student has their own progress.
 
 ---
 
-# Classmates, Privacy, and Messaging
+## Manual Assignments and Events
 
-Students enrolled in the same course may be able to discover and communicate with classmates.
+Students should also be able to create their own private planner items.
 
-A course classmate directory may display allowed information such as:
+Examples include:
 
-* Display name
-* Profile photo/avatar
-* Major
-* Other optional profile information
-* Message button
+* Personal assignments
+* Study sessions
+* Reminders
+* Group meetings
+* Office hours
+* Personal deadlines
 
-## Private Account Mode
+These items may optionally be connected to a course.
 
-Students should also be able to make their account private.
-
-When private mode is enabled:
-
-* Other classmates should not see the student's identifying information in the normal classmate directory.
-* Other users cannot initiate communication with that private user.
-* The private student can still use all academic planning features.
-* The private student may choose to message another student first.
-
-If a private student starts a conversation, their identity becomes visible **within that conversation only**.
-
-Their identity does not automatically become visible to everyone else in the course.
-
-Students should eventually also be able to:
-
-* Block users
-* Leave or archive conversations
-* Report inappropriate messages
-* Prevent future contact
-
-Private academic information such as grades, notes, assignments, and calendar events must never be exposed through the classmate system.
+Manual items should remain private to the student who created them.
 
 ---
 
-# Course Community / Resource Hub
+# Syllabus Upload and Parsing
 
-A future course-specific collaboration area may allow students to share academic resources such as:
+Syllabus parsing is one of the main features of the Spartan Academic Planner.
+
+A student should be able to upload a syllabus for a course.
+
+The system should attempt to identify information such as:
+
+* Assignment names
+* Homework
+* Projects
+* Quizzes
+* Exams
+* Due dates
+* Due times
+* Important course dates
+
+The system does not need to perfectly understand every syllabus automatically.
+
+Instead, the parser should assist the student and allow extracted information to be reviewed before it becomes shared course data.
+
+```text
+Upload Syllabus
+      ↓
+Extract Text
+      ↓
+Detect Possible Assignments / Dates
+      ↓
+Show Results to Student
+      ↓
+Student Reviews or Edits
+      ↓
+Save Verified Course Assignments
+```
+
+This approach makes syllabus parsing useful while still allowing students to correct incomplete or inaccurate results.
+
+---
+
+# Planner and Calendar
+
+Students should have an academic planner that combines shared course assignments with their own personal events.
+
+The planner should include:
+
+* Upcoming assignments
+* Assignment due dates
+* Personal events
+* Manual assignments
+* Completed assignments
+* Course filtering
+* Calendar-based navigation
+
+## Calendar View
+
+A calendar view should allow students to view academic information by date.
+
+The calendar may support:
+
+* Monthly view
+* Weekly view
+* Daily view
+* Assignment deadlines
+* Exams and quizzes
+* Personal events
+* Study sessions
+* Course-based filtering
+
+The calendar should help students understand when work is due instead of only showing assignments as a list.
+
+---
+
+# Calendar Export
+
+Students should be able to export academic events for use in external calendar applications.
+
+The first version should focus on standard calendar export instead of a more complex real-time synchronization system.
+
+Possible support includes:
+
+* `.ics` calendar files
+* Exporting assignments
+* Exporting exams and quizzes
+* Exporting personal events
+* Exporting an individual course
+* Exporting the student's full academic calendar
+
+This would allow students to import SAP events into applications such as:
+
+* Google Calendar
+* Apple Calendar
+* Outlook
+
+Full two-way calendar synchronization can remain a future enhancement.
+
+---
+
+# Course Resource Sharing
+
+Each course should include a simple shared resource area where enrolled students can post useful academic materials.
+
+Resources may include:
 
 * Study guides
+* Lecture notes
 * Lecture summaries
-* Useful links
+* Helpful websites
+* Videos
+* Practice materials
+* Reference documents
 * Exam preparation resources
 * Assignment tips
 
-Potential features include:
+A resource may contain information such as:
 
-* Resource posts
-* Comments
-* Voting
-* Course-specific resource feeds
+* Title
+* Description
+* Link or file
+* Course
+* Student who shared it
+* Date posted
 
-This shared resource area should remain separate from private messaging and private planner information.
+Students enrolled in the same course should be able to view shared course resources.
+
+The first version should keep this system simple.
+
+More advanced functionality such as voting, extensive comments, moderation systems, or recommendation algorithms can be added later if needed.
+
+---
+
+# Source Tracking
+
+Assignments and events should show where they came from when useful.
+
+Possible source types include:
+
+* `SYLLABUS` — extracted from a syllabus
+* `MANUAL` — created by the student
+* `SYSTEM` — created by another SAP feature
+
+Additional sources may be added later if external integrations are implemented.
+
+---
+
+# Main User Flow
+
+The main completed project should support a workflow similar to:
+
+```text
+Student Registers
+      ↓
+Logs In
+      ↓
+Searches for or Creates Course
+      ↓
+Joins Course
+      ↓
+Uploads Syllabus if Needed
+      ↓
+System Detects Possible Assignments
+      ↓
+Student Reviews Extracted Information
+      ↓
+Assignments Become Shared Course Records
+      ↓
+Student Views Assignments in Planner / Calendar
+      ↓
+Student Tracks Personal Completion
+      ↓
+Student Adds Personal Assignments / Events
+      ↓
+Student Can Export Calendar
+      ↓
+Student Can View or Share Course Resources
+```
+
+If this workflow works reliably from beginning to end, the main project goals have been completed.
+
+---
+
+# Project Scope
+
+To keep the project realistic and manageable, features are divided into **core requirements**, **stretch goals**, and **future enhancements**.
+
+## Core Requirements
+
+The team should prioritize completing:
+
+* User authentication
+* User profiles
+* Course creation
+* Course search
+* Course joining
+* Course enrollment
+* Shared course assignments
+* Personal assignment tracking
+* Manual assignments
+* Manual events
+* Syllabus upload
+* Syllabus text extraction
+* Basic syllabus parsing
+* Parser review and editing
+* Planner/dashboard
+* Calendar view
+* Calendar export
+* Course resource sharing
+* Basic responsive user interface
+* Testing
+* Documentation
+* Deployment
+
+---
+
+# Stretch Goals
+
+These features can be added after the core requirements are working reliably.
+
+Possible stretch goals include:
+
+* Workload summaries
+* Assignment completion statistics
+* Basic grade tracking
+* Classmate directory
+* Notifications and reminders
+* Improved syllabus parsing
+* Resource comments
+* Resource voting
+* Advanced course filtering
+* PWA improvements
+* More customizable planner views
+
+Stretch goals improve the application but are not necessary for the main project workflow to function.
+
+---
+
+# Future Enhancements
+
+More complex features can remain outside the primary course scope.
+
+Possible future enhancements include:
+
+* Google Calendar two-way synchronization
+* Outlook / Microsoft 365 synchronization
+* Calendar conflict resolution
+* Real-time messaging
+* Advanced profile privacy controls
+* Blocking and reporting systems
+* AI-assisted syllabus parsing
+* Canvas or LMS integrations
+* Automatic study schedule generation
+* Workload prediction
+* Grade projections
+* Hypothetical grade scenarios
+* Study groups
+* Customizable dashboards
+* Dashboard widgets
+* Advanced course collaboration systems
+
+These features are intentionally separated from the main requirements so the team can focus on completing a reliable application first.
 
 ---
 
 # Proposed Django Architecture
 
-The current architecture separates major responsibilities into Django applications.
+The project may be organized into several Django applications.
 
 ```text
 SE-1-Project/
@@ -336,38 +450,30 @@ SE-1-Project/
 ├── accounts/
 ├── academics/
 ├── planner/
-├── integrations/
-├── messaging/
-└── hub/
+└── resources/
 ```
 
-### `core`
+Additional applications can be added later if necessary.
 
-Site-wide configuration, utilities, and feature settings.
+## `core`
 
-### `accounts`
+Site-wide configuration and shared utilities.
 
-User accounts, profiles, privacy settings, and preferences.
+## `accounts`
 
-### `academics`
+User authentication, profiles, and preferences.
 
-Courses, enrollments, syllabi, assignments, and grading information.
+## `academics`
 
-### `planner`
+Courses, course enrollment, syllabi, and shared course assignments.
 
-Student-specific assignments, events, calendar views, workload planning, and reminders.
+## `planner`
 
-### `integrations`
+Student-specific assignment tracking, manual assignments, events, planner views, calendar views, and calendar export.
 
-Google Calendar and future external integrations.
+## `resources`
 
-### `messaging`
-
-Classmate discovery, conversations, messages, and privacy-aware communication.
-
-### `hub`
-
-Optional shared course resources and collaboration tools.
+Course resource sharing and course-related materials.
 
 ---
 
@@ -382,34 +488,20 @@ Current and planned technologies include:
 * JavaScript
 * SQLite for local development
 * PostgreSQL for deployment
-* Git and GitHub
+* Git
+* GitHub
 * GitHub Actions
 * GitHub Wiki
 * Docker
 * Render
 * Progressive Web App setup
 
-Additional APIs and libraries may be introduced for syllabus parsing, calendar synchronization, and future integrations.
+Additional libraries may be added as needed for:
 
----
-
-# Important Project Goals
-
-The project should:
-
-* Build a useful academic planning application for students
-* Reduce repetitive manual course setup
-* Reuse shared course information when possible
-* Keep personal student information private
-* Clearly separate shared and personal data
-* Automatically convert syllabus information into planner items
-* Support manual assignments and events
-* Integrate with external calendars
-* Help students understand their academic workload
-* Support privacy-aware communication between classmates
-* Remain mobile-friendly and responsive
-* Follow good software engineering practices
-* Be structured so features can be developed incrementally throughout the semester
+* PDF/text extraction
+* Syllabus parsing
+* Calendar generation
+* File uploads
 
 ---
 
@@ -426,21 +518,21 @@ Group W01:
 
 # Repository Workflow
 
-We use a protected `main` branch.
+The repository uses a protected `main` branch.
 
-Team members should **not work directly on `main`**.
+Team members should not work directly on `main`.
 
 The normal workflow is:
 
 1. Pull the latest version of `main`.
-2. Create a new branch.
-3. Develop the feature or fix.
-4. Commit the changes.
+2. Create a feature branch.
+3. Make changes.
+4. Commit changes.
 5. Push the branch.
 6. Open a pull request.
 7. Wait for GitHub Actions to pass.
 8. Get at least one teammate review.
-9. Merge the pull request into `main`.
+9. Merge the pull request.
 
 Example:
 
@@ -463,155 +555,113 @@ Then open a pull request on GitHub.
 
 # Development Principles
 
+## Keep the Core Manageable
+
+The team should focus on completing the main academic planning workflow before adding more complex functionality.
+
 ## Shared Once, Personalized Per Student
 
-Course information should be shared when appropriate.
+Course-wide academic information should be shared when appropriate.
 
-Student planning information should remain private.
+Personal planning information should remain private.
 
-## Source Transparency
+## Verify Parsed Information
 
-Assignments and events should clearly show where they originated.
+Automatically detected syllabus information should be reviewed before becoming trusted course data.
 
-## Privacy by Design
+## Build Incrementally
 
-Grades, notes, completion status, personal events, workload estimates, and calendar information should never be unintentionally exposed to classmates.
+Features should be developed in smaller pieces that can be tested individually.
 
-## Verification Before Trust
+## Maintain a Working Application
 
-Automatically parsed syllabus information should be reviewed or verified before becoming trusted shared course data.
+The project should prioritize stable, complete functionality over adding unnecessary complexity.
 
-## Modular Development
+## Keep Documentation Updated
 
-Large systems should be separated into manageable Django applications and features.
-
-## Incremental Development
-
-Features should be built and tested in smaller pieces instead of attempting to implement the entire platform at once.
+Requirements, technical decisions, and major scope changes should be documented throughout development.
 
 ---
 
 # Development Roadmap
 
-## Sprint 1 — Shared Academic Data Foundation
+## Sprint 1 — Project Foundation
 
-Planned work includes:
-
+* User accounts
+* Authentication
 * Course model
 * Course enrollment
-* Course matching and duplicate prevention
-* Shared course assignments
-* Personal student assignments
-* Planner events
-* Source labels
-* Django application boundaries
+* Shared assignment model
+* Personal assignment tracking
+* Basic course pages
 
-## Sprint 2 — Syllabus Parser & Core Planner
+---
 
-Planned work includes:
+## Sprint 2 — Planner and Calendar
+
+* Manual assignments
+* Manual events
+* Upcoming assignment dashboard
+* Assignment completion tracking
+* Planner interface
+* Calendar view
+* Course filtering
+
+---
+
+## Sprint 3 — Syllabus System
 
 * Syllabus upload
-* Assignment and date extraction
-* Parser verification interface
-* Shared course item publishing
-* Course dashboard
-* Personal planner/calendar
-* Manual assignment creation
-* Manual event creation
-* Shared vs. personal UI indicators
+* Text extraction
+* Assignment and date detection
+* Review extracted information
+* Edit parser results
+* Save verified assignments to the course
 
-## Sprint 3 — Calendar Integration
+---
 
-Planned work includes:
+## Sprint 4 — Resources, Export, Testing, and Polish
 
-* Google Calendar authentication
-* Calendar selection
-* SAP → Google Calendar synchronization
-* Google Calendar → SAP synchronization
-* External event mappings
-* Duplicate prevention
-* Sync conflict handling
-* `.ics` support
-
-## Sprint 4 — Classmates, Messaging & Polish
-
-Planned work includes:
-
-* Course classmate directory
-* Private profiles
-* Privacy-aware messaging
-* Direct conversations
-* Block/report controls
-* Optional course resource hub
+* Course resource sharing
+* Calendar `.ics` export
+* Bug fixes
 * Mobile responsiveness
-* End-to-end testing
-* Final documentation
+* Testing
+* Security checks
+* UI improvements
+* Deployment
+* Documentation
 * Final presentation preparation
 
 ---
 
-# Security and Data Protection
+## If Time Remains
 
-Important security requirements include:
+After the main requirements are complete, the team may work on stretch goals such as:
 
-* Require authentication for private planner features
-* Enforce object-level permissions
-* Keep shared course and private student records separate
-* Never expose grades or scores to classmates
-* Never expose personal notes
-* Never expose private events
-* Protect calendar OAuth credentials
-* Use minimum required external permissions
-* Validate syllabus uploads
-* Restrict supported syllabus file types and sizes
-* Provide verification for automatically parsed information
-* Respect privacy settings on both frontend and backend endpoints
-
----
-
-# Testing Priorities
-
-Major areas that require testing include:
-
-### Shared Courses
-
-Two students joining the same exact course should reference the same shared course record.
-
-### Shared Assignments
-
-Syllabus-generated assignments should not be duplicated for every student.
-
-### Student Privacy
-
-Completion status, scores, notes, workload estimates, and manual assignments must remain student-specific.
-
-### Syllabus Parsing
-
-The parser should identify supported course information while preserving uncertain results for verification.
-
-### Calendar Sync
-
-Calendar synchronization should create, update, and delete events without producing duplicates.
-
-### Privacy and Messaging
-
-Private users should not expose identifying information or accept unsolicited communication.
+* Workload summaries
+* Grade tracking
+* Classmate directory
+* Notifications
+* Resource comments or voting
+* Improved syllabus parser functionality
+* Additional planner customization
 
 ---
 
 # Current Project Status
 
-**Current Phase: Project definition, requirements, architecture planning, and early implementation.**
+**Current Phase: Requirements, architecture planning, and early implementation**
 
-The project idea has now been selected and defined as the **Spartan Academic Planner**.
+The project has been selected and defined as the **Spartan Academic Planner**.
 
-The initial repository infrastructure has already established a foundation that includes areas such as:
+The repository already contains or is planned to contain foundational project infrastructure such as:
 
 * Django project structure
 * Base templates and layout
 * User authentication
 * Login and logout
-* User profiles
+* User profile functionality
 * Protected pages
 * Environment-variable configuration
 * Docker support
@@ -619,134 +669,125 @@ The initial repository infrastructure has already established a foundation that 
 * Protected `main` branch
 * Progressive Web App starter configuration
 
-Development is now moving from the original starter setup into the academic planner's actual domain features.
+The current focus is moving from starter infrastructure into the application's main academic planning features.
 
-The next major implementation priorities are:
+The immediate implementation priority is:
 
 ```text
-Shared Courses
-      ↓
+Courses
+   ↓
 Course Enrollment
-      ↓
-Shared vs. Personal Assignments
-      ↓
+   ↓
+Shared Assignments
+   ↓
+Personal Assignment Tracking
+   ↓
+Planner & Calendar
+   ↓
 Syllabus Upload & Parsing
-      ↓
-Planner / Calendar
-      ↓
-Calendar Synchronization
-      ↓
-Classmates & Messaging
+   ↓
+Calendar Export
+   ↓
+Course Resources
+   ↓
+Testing & Polish
 ```
+
+---
+
+# Testing Priorities
+
+Important testing areas include:
+
+## User Accounts
+
+* Users can register and log in correctly.
+* Protected pages require authentication.
+* Users cannot access another student's private planner information.
+
+## Courses
+
+* Students can create courses.
+* Students can join existing courses.
+* Duplicate courses should be minimized.
+
+## Shared Assignments
+
+* Students in the same course can see shared assignments.
+* Shared assignments are not unnecessarily duplicated for every student.
+
+## Personal Assignment Data
+
+* Completion status remains unique to each student.
+* Personal notes remain private.
+* Manual assignments remain private.
+
+## Syllabus Parsing
+
+* Supported syllabus files can be uploaded.
+* Text can be extracted.
+* Possible assignments and dates can be identified.
+* Students can correct parser results before saving them.
+
+## Planner and Calendar
+
+* Upcoming assignments display correctly.
+* Assignments appear on the correct calendar date.
+* Manual events appear correctly.
+* Course filtering works correctly.
+
+## Calendar Export
+
+* Exported calendar files contain the correct dates and events.
+* Exported files can be imported into common calendar applications.
+
+## Course Resources
+
+* Only appropriate course members can access course resources.
+* Resources are associated with the correct course.
+* Users can add and view shared materials.
 
 ---
 
 # Suggested Wiki Pages
 
-As development continues, the wiki should include dedicated pages for:
+As development continues, the wiki can include pages such as:
 
 * **Project Overview**
-* **Academic Planner Specification**
 * **Requirements**
 * **User Stories**
 * **System Architecture**
 * **Database Models**
-* **Shared Course System**
+* **Course System**
 * **Syllabus Parser**
-* **Planner & Assignments**
-* **Calendar Synchronization**
-* **Classmates & Messaging**
-* **Privacy & Security**
+* **Planner & Calendar**
+* **Calendar Export**
+* **Course Resources**
 * **Testing Plan**
 * **Git Workflow**
 * **Setup Guide**
 * **Docker Setup**
-* **PWA Setup**
 * **Sprint Notes**
 * **Meeting Notes**
 * **Final Report Notes**
+* **Future Enhancements**
 
-The Home page should remain the high-level entry point, while these pages contain more detailed technical documentation.
-
----
-
-# Development Notes
-
-For basic Django pages:
-
-```text
-URL
- ↓
-View
- ↓
-Template
-```
-
-For database-backed features:
-
-```text
-Model
- ↓
-Migration
- ↓
-Database
- ↓
-View / Service
- ↓
-Template
-```
-
-For shared academic records:
-
-```text
-Course
- ↓
-Course Assignment
- ↓
-Course Enrollment
- ↓
-Student Assignment State
-```
-
-For syllabus processing:
-
-```text
-Syllabus Upload
- ↓
-Parser
- ↓
-Staging / Verification
- ↓
-Shared Course Items
- ↓
-Student Planner
-```
-
-For calendar synchronization:
-
-```text
-SAP Event
- ↕
-Calendar Sync Record
- ↕
-External Calendar Event
-```
+The Home page should remain a high-level overview while detailed technical information is kept on dedicated wiki pages.
 
 ---
 
 # Documentation Rules
 
-To keep the wiki useful throughout the semester:
+To keep the wiki useful:
 
 * Update documentation when major project decisions are made.
-* Keep setup instructions current.
-* Update requirements when project scope changes.
+* Keep requirements consistent with the current project scope.
+* Clearly separate required features from stretch goals.
+* Clearly separate implemented features from planned features.
 * Document important database and architecture decisions.
-* Document external integrations.
-* Add notes for anything that may confuse future teammates.
-* Use clear headings and consistent terminology.
+* Keep setup instructions current.
+* Use clear headings and terminology.
 * Link related wiki pages whenever possible.
-* Clearly distinguish implemented features from planned features.
 
 ---
 
@@ -760,22 +801,18 @@ To keep the wiki useful throughout the semester:
 
 ---
 
-# Future Vision
+# Project Goal
 
-Once the core planner is working reliably, possible future extensions include:
+The immediate goal of the Spartan Academic Planner is to build a reliable application where students can:
 
-* AI-assisted syllabus extraction
-* Automatic workload estimation
-* Suggested study schedules
-* Grade projections
-* Hypothetical grade scenarios
-* Canvas or LMS integrations
-* Outlook / Microsoft 365 calendar synchronization
-* Additional campus and course discovery tools
-* Study groups
-* Notifications and deadline reminders
-* Customizable dashboards
-* Dashboard widgets
-* Expanded PWA/mobile functionality
+1. Join or create courses.
+2. Share common course assignments.
+3. Upload and process a syllabus.
+4. Review extracted assignments and deadlines.
+5. View coursework through a planner and calendar.
+6. Track their own assignment progress.
+7. Add private assignments and events.
+8. Export academic events to external calendars.
+9. Share useful resources with students in the same course.
 
-The immediate priority remains building a reliable **shared-course academic planner with syllabus automation, private student planning, calendar integration, and privacy-aware student collaboration**.
+Once this core system is complete and working reliably, additional features can be added as time allows.
