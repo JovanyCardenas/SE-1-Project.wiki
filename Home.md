@@ -440,42 +440,183 @@ These features are intentionally separated from the main requirements so the tea
 
 ---
 
-# Proposed Django Architecture
+# Current Project Architecture
 
-The project may be organized into several Django applications.
+The project is organized into multiple Django applications so that major areas of functionality can be developed independently.
+
+Current project structure:
 
 ```text
 SE-1-Project/
-├── core/
 ├── accounts/
 ├── academics/
+├── core/
+├── degreeplan/
+├── households/
+├── hub/
 ├── planner/
-└── resources/
+├── config/
+├── static/
+├── templates/
+├── manage.py
+├── requirements.txt
+├── Dockerfile
+├── docker-compose.yml
+├── build.sh
+├── README.md
+├── ACADEMIC_PLANNER_SPEC.md
+├── Git Workflow.md
+└── STARTER_GUIDE.md
 ```
 
-Additional applications can be added later if necessary.
+## Main Django Applications
 
-## `core`
+### `accounts`
 
-Site-wide configuration and shared utilities.
+Handles user-related functionality such as:
 
-## `accounts`
+* Authentication
+* User profiles
+* Account preferences
+* User-specific settings
 
-User authentication, profiles, and preferences.
+### `academics`
 
-## `academics`
+Contains the main shared academic data for the Spartan Academic Planner.
 
-Courses, course enrollment, syllabi, and shared course assignments.
+This area is intended to handle functionality such as:
 
-## `planner`
+* Courses
+* Course enrollment
+* Course information
+* Syllabi
+* Shared course assignments
+* Exams and quizzes
+* Academic course data
 
-Student-specific assignment tracking, manual assignments, events, planner views, calendar views, and calendar export.
+### `planner`
 
-## `resources`
+Handles student-specific academic planning functionality.
 
-Course resource sharing and course-related materials.
+This area is intended to include:
+
+* Personal assignment tracking
+* Manual assignments
+* Personal events
+* Upcoming deadlines
+* Planner views
+* Calendar views
+* Calendar export
+* Assignment completion tracking
+
+### `hub`
+
+Provides shared or collaborative functionality associated with courses.
+
+This area can support the course resource-sharing system, including:
+
+* Study resources
+* Useful links
+* Shared files
+* Course materials
+* Resources submitted by students
+
+The initial resource-sharing system should remain relatively simple. More advanced features such as comments, voting, moderation, or recommendations can be added later if time allows.
+
+### `degreeplan`
+
+Contains degree-planning functionality.
+
+This module is separate from the main assignment and syllabus workflow and can be developed as appropriate within the overall academic-planning system.
+
+### `core`
+
+Contains shared site functionality and utilities used across the project.
+
+This may include:
+
+* Site-wide configuration
+* Shared utilities
+* Common views
+* Feature toggles
+* Reusable functionality
 
 ---
+
+# Supporting Project Structure
+
+### `config`
+
+Contains the main Django project configuration, including project-level settings and URL configuration.
+
+### `templates`
+
+Contains shared Django templates and reusable site layouts.
+
+### `static`
+
+Contains static frontend resources such as:
+
+* CSS
+* JavaScript
+* Images
+* Icons
+
+---
+
+# Experimental / Example Applications
+
+### `households`
+
+The `households` application was created as an early example/test application for experimenting with Django functionality and project features.
+
+It is **not part of the core Spartan Academic Planner requirements**.
+
+The application has basic functionality but is controlled through a feature toggle so that it can be hidden and unavailable to normal users when the feature is disabled.
+
+It may remain in the repository as a development example without being considered part of the required SAP feature set.
+
+---
+
+# Architecture Direction
+
+The main Spartan Academic Planner workflow should primarily be built around:
+
+```text
+accounts
+   ↓
+academics
+   ↓
+planner
+   ↓
+hub
+```
+
+Where:
+
+```text
+accounts
+   ↓
+Who is using the system?
+
+academics
+   ↓
+What courses and shared academic information exist?
+
+planner
+   ↓
+How does this student organize and track that information?
+
+hub
+   ↓
+What useful course resources can students share?
+```
+
+Additional modules can support the system without increasing the required scope of the main planner.
+
+The project should continue using modular Django applications rather than placing all functionality into a single application.
+
+--- 
 
 # Current Technology Stack
 
